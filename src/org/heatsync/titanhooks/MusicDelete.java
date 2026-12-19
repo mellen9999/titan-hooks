@@ -31,7 +31,7 @@ public final class MusicDelete extends Activity {
   static final File MUSIC = new File(Environment.getExternalStorageDirectory(), "Music");
   static final File LOG = new File(MUSIC, ".deleted.log");
   static final Uri AUDIO = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
-  static final long MOVE_WAIT_MS = 4000;
+  static final long MOVE_WAIT_MS = 12000;
   static final long POLL_MS = 50;
 
   final Handler main = new Handler(Looper.getMainLooper());
@@ -82,21 +82,25 @@ public final class MusicDelete extends Activity {
     File f = new File(paths.get(0));
     if (!f.getCanonicalPath().startsWith(MUSIC.getCanonicalPath() + "/")) { say("refusing: outside Music"); finish(); return; }
 
-    // musicolet re-reads its library ~1s after a file vanishes and drops it from the queue
-    // without moving its own position back: delete a track behind the one playing and it lands
-    // one past the next. so delete while the doomed track is still current, let that drop be
-    // the one skip, and skip ourselves only if musicolet never moves off it.
+    // musicolet keeps playing a deleted file from memory, then reloads its library exactly 5s
+    // after any media store change and drops it from the queue, landing on the next track: that
+    // drop IS the one skip. skipping ourselves too lands two on. so pause (the deleted track
+    // goes quiet now), wait for musicolet to move, resume; skip only if it never moves.
     if (!delete(f, ids.get(0)[0])) { finish(); return; }
     final MediaController p = player;
+    p.getTransportControls().pause();
     final String was = title + "\n" + artist + "\n" + album;
     final long deadline = SystemClock.uptimeMillis() + MOVE_WAIT_MS;
     main.post(new Runnable() {
       @Override public void run() {
         Runnable again = this;
         guard(() -> {
-          if (moved(p, was)) finish();
-          else if (SystemClock.uptimeMillis() > deadline) {
+          if (moved(p, was)) {
+            p.getTransportControls().play();
+            finish();
+          } else if (SystemClock.uptimeMillis() > deadline) {
             p.getTransportControls().skipToNext();
+            p.getTransportControls().play();
             say("musicolet kept it, skipped");
             finish();
           }
