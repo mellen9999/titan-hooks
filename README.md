@@ -5,6 +5,29 @@ stock app does. each hook is an exported activity with no ui, so the phone's own
 "shortcut keys" setting can launch it. no service, no polling: the one background piece
 is a notification listener the system calls into on media state changes.
 
+## easy setup
+
+on a titan 2, with a computer and a usb cable:
+
+1. on the phone: settings > about phone, tap **build number** 7 times (developer options turn on)
+2. settings > system > developer options, turn on **usb debugging**
+3. plug the phone into the computer. the computer needs adb: `paru -S android-tools`
+   (arch), `sudo apt install adb` (debian/ubuntu), `brew install android-platform-tools` (mac)
+4. on the computer:
+
+        curl -fsSLO https://raw.githubusercontent.com/mellen9999/titan-hooks/main/setup.sh
+        sh setup.sh
+
+5. the phone asks to allow usb debugging: tap allow (run step 4 again if it stopped there)
+
+that installs the newest [release](https://github.com/mellen9999/titan-hooks/releases),
+gives it its grants and binds the keys: bottom key = next track, top key double press =
+music delete. a key binding it replaces is printed first. usb debugging can go back off
+after.
+
+music delete only works with [musicolet](https://krosbits.in/musicolet/), on songs in
+the `Music` folder. the app also writes the wanted list below, a file in `Music`; it sends nothing anywhere.
+
 ## hooks
 
 **next track** — `org.heatsync.titanhooks.MediaNext`
@@ -32,7 +55,7 @@ downloading, and never edits the file after appending.
 
     ./build.sh          # needs android build-tools + platform android.jar, javac, zip
 
-## install (once, over adb)
+## install by hand (what setup.sh does)
 
     adb install -r build/titan-hooks.apk
     adb shell cmd notification allow_listener org.heatsync.titanhooks/.MediaListener
