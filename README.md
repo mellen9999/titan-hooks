@@ -7,17 +7,24 @@ is a notification listener the system calls into on media state changes.
 
 ## easy setup
 
-on a titan 2, with a computer and a usb cable:
+on a titan 2, with a computer (linux, mac or windows) and a usb cable:
 
 1. on the phone: settings > about phone, tap **build number** 7 times (developer options turn on)
 2. settings > system > developer options, turn on **usb debugging**
 3. plug the phone into the computer. the computer needs adb: `paru -S android-tools`
-   (arch), `sudo apt install adb` (debian/ubuntu), `brew install android-platform-tools` (mac)
-4. on the computer:
+   (arch), `sudo apt install adb` (debian/ubuntu), `brew install android-platform-tools` (mac),
+   `winget install Google.PlatformTools` in powershell (windows; open a new powershell window after)
+4. on the computer, linux or mac:
 
         curl -fsSLO https://raw.githubusercontent.com/mellen9999/titan-hooks/main/setup.sh
         sh setup.sh
 
+   windows, in powershell:
+
+        curl.exe -fsSLO https://raw.githubusercontent.com/mellen9999/titan-hooks/main/setup.ps1
+        powershell -ExecutionPolicy Bypass -File setup.ps1
+
+   (`-ExecutionPolicy Bypass` lets windows run this one downloaded script, this once)
 5. the phone asks to allow usb debugging: tap allow (run step 4 again if it stopped there)
 
 that installs the newest [release](https://github.com/mellen9999/titan-hooks/releases),
@@ -27,6 +34,16 @@ after.
 
 music delete only works with [musicolet](https://krosbits.in/musicolet/), on songs in
 the `Music` folder. the app also writes the wanted list below, a file in `Music`; it sends nothing anywhere.
+
+**phone not found?** (windows may want a usb driver for it) skip the cable: wireless
+debugging needs no driver. phone and computer on the same wi-fi, then:
+
+1. developer options > **wireless debugging** on > **pair device with pairing code**
+2. on the computer: `adb pair 192.168.1.20:37000` -- the address and port that screen
+   shows -- and type the six-digit code
+3. `adb connect 192.168.1.20:41000` -- the address and port on the wireless debugging
+   screen itself (a different port from the pairing one)
+4. run step 4 above
 
 ## hooks
 
@@ -55,7 +72,7 @@ downloading, and never edits the file after appending.
 
     ./build.sh          # needs android build-tools + platform android.jar, javac, zip
 
-## install by hand (what setup.sh does)
+## install by hand (what setup.sh and setup.ps1 do)
 
     adb install -r build/titan-hooks.apk
     adb shell cmd notification allow_listener org.heatsync.titanhooks/.MediaListener
